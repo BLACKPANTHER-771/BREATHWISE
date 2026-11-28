@@ -10,8 +10,8 @@ export async function updateSession(request: NextRequest) {
     request,
   })
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://kuqeskcvfyjqjxbdcsbu.supabase.co'
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj'
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
