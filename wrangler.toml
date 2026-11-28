@@ -19,10 +19,12 @@ NEXT_PUBLIC_MAPTILER_API_KEY = "placeholder-maptiler-api-key"
 name = "breathewise-preview"
 workers_dev = true
 
+[env.preview.assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
 [env.preview.vars]
-# Note: If custom domain preview.breathewise.in DNS is not yet bound in Cloudflare Zone,
-# access via the Cloudflare-assigned *.workers.dev URL or update this to your workers.dev URL.
-NEXT_PUBLIC_APP_URL = "https://preview.breathewise.in"
+NEXT_PUBLIC_APP_URL = "https://breathewise-preview.manasvibhati2527.workers.dev"
 NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
 NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
@@ -30,9 +32,14 @@ NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
 # ── Production Environment ───────────────────────────────────────────────────
 [env.production]
 name = "breathewise"
+workers_dev = true
+
+[env.production.assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
 
 [env.production.vars]
-NEXT_PUBLIC_APP_URL = "https://breathewise.in"
+NEXT_PUBLIC_APP_URL = "https://breathewise.manasvibhati2527.workers.dev"
 NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
 NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
