@@ -3,16 +3,18 @@ main = ".open-next/worker.js"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+workers_dev = true
+
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
 
-# Environment variables (Non-sensitive / Public placeholders for local dev)
+# Environment variables (Public runtime variables)
 [vars]
-NEXT_PUBLIC_APP_URL = "http://localhost:3000"
-NEXT_PUBLIC_SUPABASE_URL = "https://placeholder-project.supabase.co"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "placeholder-supabase-publishable-key"
-NEXT_PUBLIC_MAPTILER_API_KEY = "placeholder-maptiler-api-key"
+NEXT_PUBLIC_APP_URL = "https://breathewise.manasvibhati2527.workers.dev"
+NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
+NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
 
 # ── Preview Environment (Staging / PR Validation) ─────────────────────────────
 [env.preview]
