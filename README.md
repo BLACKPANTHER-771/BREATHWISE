@@ -1,139 +1,85 @@
 # BreatheWise — Clean-Air Intelligence for Delhi NCR
 
 > **"Clean air is not a luxury. It is a daily practice."**  
-> BreatheWise is a GenAI-powered, location-aware environmental wellness system engineered specifically for the National Capital Region (Delhi NCR). Rather than merely displaying pollution indices, BreatheWise translates statutory air data into personalized exposure mitigation, indoor microclimate defense, clean commute routing, and an auditable impact ledger.
+> BreatheWise is a GenAI-powered, location-aware environmental wellness intelligence platform engineered specifically for the National Capital Region (Delhi NCR). 
+
+Traditional air quality apps only display passive numbers and color codes. BreatheWise transforms statutory pollution measurements into continuous, proactive protection — calculating your personal inhaled dose, predicting indoor microclimate infiltration, finding the cleanest travel corridors, and compiling an auditable ledger of your health defenses.
 
 ---
 
-## 🌟 Key Capabilities
+## 💡 What Makes BreatheWise Better Than Existing Solutions?
 
-### 1. 📍 Realtime Delhi NCR Air Quality Pipeline
-- **6-Region Scope**: Continuous statutory coverage focused strictly on **New Delhi, Faridabad, Ghaziabad, Noida, Gurugram, and Greater Noida**.
-- **OpenAQ v3 & CPCB NAQI**: Aggregates continuous ambient monitoring data (PM2.5, PM10, NO₂, SO₂, CO, Ozone) with truthful status reporting and fallback resilience.
-- **Interactive Map**: Built on MapLibre GL with synchronized viewport tracking, satellite/dark presets, and real-time station exposure profiles.
+Most air quality applications (such as IQAir, AQICN, or native weather apps) were built as static monitoring dashboards. BreatheWise was engineered from first principles to solve the real-world operational challenges of living in Delhi NCR:
 
-### 2. 🏠 Physics-Based Indoor Infiltration Modeling
-- Implements the **Nazaroff (2004) steady-state mass-balance equation** to compute real indoor PM2.5 infiltration based on building draftiness, window status, and CADR mechanical filtration.
-- Dynamic room microclimates (living room, bedroom, home office) with tailored HEPA purifier recommendations and door-draft adjustments.
+| Feature / Dimension | Traditional Air Quality Apps | BreatheWise |
+| :--- | :--- | :--- |
+| **Philosophy** | **Passive awareness**: Shows high numbers and generic warnings ("Wear a mask"). | **Active mitigation**: Quantifies personal exposure risk, avoided inhaled dose, and verifiable daily interventions. |
+| **Indoor Reality** | **Assumes indoor equals outdoor**: Ignores that people spend 85%+ of their day indoors. | **Physics-based indoor modeling**: Implements the **Nazaroff (2004) mass-balance equation** to calculate indoor PM2.5 based on building draftiness, window status, and room CADR. |
+| **Commute & Travel** | **Shortest/fastest road route only**: Navigates through heavy smog hotspots without air quality awareness. | **Exposure-aware routing**: Compares road, metro transit, and active travel corridors, calculating avoided inhaled dose ($\mu\text{g}$) and N95/FFP2 respirator protection. |
+| **AI Guidance** | **Hardcoded generic strings**: Static bullet points repeated regardless of context. | **Contextual GenAI intelligence**: Google Gemini-powered engine that factors in user health conditions (asthma, cardiac, elderly, children), live room microclimates, and hourly trends. |
+| **Data Integrity** | **Opaque interpolation**: Smooths over sensor outages with synthetic, fabricated numbers. | **Strict statutory transparency**: Ingests real-time **CPCB NAQI / OpenAQ v3** feeds across 65+ NCR stations. Discloses genuine sensor gaps honestly rather than inventing fake data. |
+| **Impact & Accountability** | **Zero proof or continuity**: No record of whether your actions improved your health or home. | **Auditable Clean-Air Ledger**: Tamper-evident ledger tracking logged adaptations, avoided particulate mass, and exportable clean-air compliance summaries. |
 
-### 3. 🚗 Clean Commute & Work Area Exposure Routing
-- Generates low-pollution transit corridors comparing driving, metro transit, and active travel against live ambient station readings.
-- Quantifies avoided inhaled PM2.5 dose ($\mu\text{g}$) and total inward leakage protection for BIS IS 9473 / N95 respirators.
+---
 
-### 4. 🔮 What-If Routine Simulator
-- Mathematical scenario modeling for lifestyle adaptations (e.g., shifting workout timing, installing bedroom HEPA filtration, shifting commute modes).
-- Truthful data policies that prevent synthetic baseline hallucinations and honestly disclose missing intervals.
+## 🎯 Core System Capabilities
 
-### 5. 📜 Auditable Clean-Air Impact Ledger
-- Tamper-evident log tracking every verified user protective action.
-- One-click export for authenticated clean-air compliance summaries and health audit reports.
+### 1. 📍 Hyper-Local Delhi NCR Scope
+- Engineered strictly for the 6 core NCR zones: **New Delhi, Faridabad, Ghaziabad, Noida, Gurugram, and Greater Noida**.
+- Dynamic viewport synchronization that connects interactive map exploration directly with live station readings without artificial city lock-in.
+
+### 2. 🏠 Physics-Engineered Room Microclimates
+- Room-by-room analysis (Living Room, Master Bedroom, Kid's Room, Home Office).
+- Models particulate penetration factor ($P$), natural surface deposition rate ($k$), and air exchange rate ($a$) under open vs. closed window conditions.
+- Real-world Clean Air Delivery Rate (CADR) purifier sizing to prevent under- or over-filtering.
+
+### 3. 🚗 Multi-Modal Commute & Route Optimizer
+- Identifies lower-exposure travel corridors across Delhi NCR.
+- Calculates inhaled particulate mass based on transport mode (sealed metro with filtered ventilation vs. auto-rickshaw / open road transit).
+- BIS IS 9473:2002 / NIOSH N95 Total Inward Leakage (TIL) protection adjustments.
+
+### 4. 🔮 Mathematical "What-If" Routine Simulator
+- Real-time lifestyle scenario modeling:
+  - Shifting outdoor exercise from morning smog peaks to afternoon trough windows.
+  - Installing targeted bedroom HEPA filtration during sleeping hours.
+  - Transitioning daily road commutes to Delhi Metro rail corridors.
+
+### 5. 📜 Verifiable Clean-Air Impact Ledger
+- Immutable activity stream recording daily health actions.
+- Automatically calculates cumulative avoided PM2.5 deposition into lung alveoli.
+- Generates downloadable, auditable Clean Air Summary reports for personal health records.
 
 ---
 
 ## 🛠️ Architecture & Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Turbopack, React 19) |
-| **Edge Deployment** | [Cloudflare Workers](https://workers.cloudflare.com/) via [@opennextjs/cloudflare](https://opennext.js.org/cloudflare) |
-| **Database & Auth** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Auth) |
-| **Generative AI** | [Google Gemini API](https://ai.google.dev/) (Structured JSON environmental recommendations) |
-| **Air Quality Feed** | [OpenAQ API v3](https://openaq.org/) (Continuous CAAQMS ingestion) |
-| **Mapping Engine** | [MapLibre GL JS](https://maplibre.org/) + [MapTiler Vector Tiles](https://www.maptiler.com/) |
-| **Styling** | [Tailwind CSS](https://tailwindcss.com/) — Midnight Black (`#030407`), Cobalt Blue (`#1558C9`), Acid Lime (`#D4FF24`) |
+BreatheWise is built on a modern, reactive stack designed for sub-millisecond edge response times and enterprise data integrity:
 
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 20+ (LTS recommended)
-- Cloudflare Wrangler CLI (`npm i -g wrangler`)
-- Active accounts with Supabase, OpenAQ, and Google AI Studio
-
-### Local Development Setup
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/<your-username>/breathewise.git
-   cd breathewise
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables:**
-   Copy the sample environment file:
-   ```bash
-   cp .env.example .env.local
-   ```
-   Fill in your API keys in `.env.local`:
-   ```ini
-   # Server-side secrets
-   GEMINI_API_KEY="your_gemini_api_key"
-   OPENAQ_API_KEY="your_openaq_api_key"
-   SUPABASE_SECRET_KEY="your_supabase_service_role_key"
-
-   # Client-side variables
-   NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="your_supabase_anon_key"
-   NEXT_PUBLIC_MAPTILER_API_KEY="your_maptiler_key"
-   NEXT_PUBLIC_APP_URL="http://localhost:3000"
-   ```
-
-4. **Run the local development server:**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) to view the application.
-
----
-
-## 🧪 Verification & Test Suites
-
-BreatheWise maintains rigorous verification suites for type safety, data integrity, and Cloudflare Edge boundaries:
-
-```bash
-# Type check
-npx tsc --noEmit
-
-# UX & Data Integrity verification
-node --experimental-strip-types scripts/test-phase7c26-corrections.ts
-
-# Delhi NCR scope verification
-node --experimental-strip-types scripts/test-delhi-ncr-repair.ts
-
-# Cloudflare preflight & runtime safety check
-node --experimental-strip-types scripts/test-phase7c25-preflight.ts
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Client Layer                           │
+│  Next.js 16 (App Router) • React 19 • Tailwind CSS • Framer  │
+│  MapLibre GL Vector Basemaps • Lucide Icons • KaTeX Math    │
+└──────────────────────────────┬──────────────────────────────┘
+                               │
+┌──────────────────────────────▼──────────────────────────────┐
+│                    Edge Delivery Layer                      │
+│     Cloudflare Workers Runtime (via OpenNext Edge Engine)   │
+│     Global CDN Asset Caching • WAF Route Rate Limiting      │
+└───────────────┬──────────────────────────────┬──────────────┘
+                │                              │
+┌───────────────▼──────────────┐ ┌─────────────▼──────────────┐
+│       Data & Auth Layer      │ │       AI & Ingestion       │
+│  Supabase PostgreSQL Engine  │ │  Google Gemini GenAI Model │
+│  Row-Level Security (RLS)    │ │  OpenAQ API v3 Pipeline    │
+│  Postgres Triggers & Seed    │ │  CPCB NAQI Statutory Feed  │
+└──────────────────────────────┘ └────────────────────────────┘
 ```
 
----
-
-## 🌐 Cloudflare Edge Deployment
-
-Build and bundle with OpenNext:
-
-```bash
-# 1. Build the Cloudflare Worker bundle
-npm run build:cloudflare
-
-# 2. Deploy to Preview / Staging
-npx wrangler deploy --env preview
-
-# 3. Deploy to Production
-npx wrangler deploy --env production
-```
-
----
-
-## 🔒 Security & Data Integrity Policy
-- **No Synthetic Baseline Curves**: Sensor outages and missing observations are conveyed truthfully with explicit missing metadata rather than synthetic interpolation.
-- **Strict Edge Sandbox**: Route handlers are built free of native Node filesystem (`fs`) or subprocess (`child_process`) dependencies for 100% Cloudflare Workers runtime compliance.
-- **Secrets Isolation**: Real credentials exist only in `.env.local` or Cloudflare Encrypted Secrets vaults and are strictly excluded from source control.
-
----
-
-## 📄 License
-This project is proprietary and developed for BreatheWise environmental intelligence.
+- **Frontend & App Framework**: **Next.js 16** with React 19 and App Router, utilizing Turbopack for compilation.
+- **Styling & Aesthetics**: **Tailwind CSS** implementing the signature BreatheWise dark visual language: Midnight Black (`#030407`), Electric Cobalt (`#1558C9`), and restrained Acid Lime (`#D4FF24`).
+- **Edge Architecture**: **Cloudflare Workers** powered by `@opennextjs/cloudflare` for zero-cold-start edge compute.
+- **Database & Identity**: **Supabase** (PostgreSQL) with strict Row-Level Security (RLS) policies protecting personal health profiles and exposure ledgers.
+- **Generative AI Engine**: **Google Gemini API** for evidence-based passport generation, health vulnerability risk weighting, and interactive wellness guidance.
+- **Real-Time Air Quality Pipeline**: **OpenAQ API v3** combined with official Central Pollution Control Board (CPCB) National Air Quality Index (NAQI) telemetry.
+- **Spatial Vector Mapping**: **MapLibre GL JS** paired with MapTiler cartographic vector tiles for fluid, hardware-accelerated NCR geospatial visualization.
