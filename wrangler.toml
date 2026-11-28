@@ -1,0 +1,68 @@
+name = "breathewise"
+main = ".open-next/worker.js"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# Environment variables (Non-sensitive / Public placeholders for local dev)
+[vars]
+NEXT_PUBLIC_APP_URL = "http://localhost:3000"
+NEXT_PUBLIC_SUPABASE_URL = "https://placeholder-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "placeholder-supabase-publishable-key"
+NEXT_PUBLIC_MAPTILER_API_KEY = "placeholder-maptiler-api-key"
+
+# ── Preview Environment (Staging / PR Validation) ─────────────────────────────
+[env.preview]
+name = "breathewise-preview"
+workers_dev = true
+
+[env.preview.vars]
+# Note: If custom domain preview.breathewise.in DNS is not yet bound in Cloudflare Zone,
+# access via the Cloudflare-assigned *.workers.dev URL or update this to your workers.dev URL.
+NEXT_PUBLIC_APP_URL = "https://preview.breathewise.in"
+NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
+NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
+
+# ── Production Environment ───────────────────────────────────────────────────
+[env.production]
+name = "breathewise"
+
+[env.production.vars]
+NEXT_PUBLIC_APP_URL = "https://breathewise.in"
+NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
+NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
+
+# ── Production Secrets Governance ────────────────────────────────────────────
+# Production and Preview secrets must NEVER be committed to Git.
+# Configure them via the Cloudflare CLI:
+#
+# For Preview Environment:
+#   npx wrangler secret put GEMINI_API_KEY --env preview
+#   npx wrangler secret put OPENAQ_API_KEY --env preview
+#   npx wrangler secret put SUPABASE_SECRET_KEY --env preview
+#   npx wrangler secret put CRON_SECRET --env preview
+#   npx wrangler secret put MAPBOX_ACCESS_TOKEN --env preview
+#
+# For Production Environment:
+#   npx wrangler secret put GEMINI_API_KEY --env production
+#   npx wrangler secret put OPENAQ_API_KEY --env production
+#   npx wrangler secret put SUPABASE_SECRET_KEY --env production
+#   npx wrangler secret put CRON_SECRET --env production
+#   npx wrangler secret put MAPBOX_ACCESS_TOKEN --env production
+#
+# ── Cloudflare WAF Rate Limiting Recommendation ──────────────────────────────
+# In distributed production, configure Cloudflare Zone WAF Rate Limiting
+# (Security > WAF > Rate Limiting Rules) matching path `/api/routing/directions*`
+# with action Block/Challenge if requests from same client IP > 30 per 60s.
+
+# Cloudflare Scheduled Cron Trigger Configuration (Prepared - Pending Owner Deployment)
+# When authorized by project owner, uncomment to activate hourly ingestion:
+# [triggers]
+# crons = ["0 * * * *"]
+
+

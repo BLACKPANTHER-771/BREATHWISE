@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Alex+Brush&display=swap');
+@import "tailwindcss";
+
+/* ── Light Mode ──────────────────────────────────────────────────────── */
+:root {
+  --bw-bg:            #F8F9FA;
+  --bw-surface-1:     #FFFFFF;
+  --bw-surface-2:     #F1F4F9;
+  --bw-surface-3:     #E2E8F0;
+  --bw-border:        #CBD5E1;
+  --bw-border-muted:  #E2E8F0;
+  --bw-text:          #0D1117;
+  --bw-text-muted:    #475569;
+  --bw-text-subtle:   #8A96A8;
+  --bw-primary:       #1558C9;
+  --bw-primary-hover: #1044A5;
+  --bw-primary-muted: rgba(21, 88, 201, 0.10);
+  --bw-teal:          #0284C7;
+  --bw-teal-muted:    rgba(2, 132, 199, 0.12);
+  --bw-accent-lime:   #65A30D;
+  --bw-glow:          rgba(21, 88, 201, 0.18);
+}
+
+/* ── Dark Mode (Midnight Black & Cobalt Blue) ────────────────────────── */
+.dark {
+  --bw-bg:            #030407;
+  --bw-surface-1:     #11151D;
+  --bw-surface-2:     #0B0E13;
+  --bw-surface-3:     #171C26;
+  --bw-border:        #252B36;
+  --bw-border-muted:  #1A202C;
+  --bw-text:          #F3F5F8;
+  --bw-text-muted:    #929AA8;
+  --bw-text-subtle:   #5D6677;
+  --bw-primary:       #1558C9;
+  --bw-primary-hover: #1E6BE6;
+  --bw-primary-muted: rgba(21, 88, 201, 0.18);
+  --bw-teal:          #38BDF8;
+  --bw-teal-muted:    rgba(56, 189, 248, 0.16);
+  --bw-accent-lime:   #D4FF24;
+  --bw-glow:          rgba(21, 88, 201, 0.35);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+body {
+  background-color: var(--bw-bg);
+  color: var(--bw-text);
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ── 3-Tier Distinct Typography System ──────────────────────────────── */
+
+/* A. Large hero words: Thin, oversized sans-serif italic with generous letter spacing */
+.font-hero-light {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 200;
+  font-style: italic;
+  letter-spacing: 0.04em;
+}
+
+/* B. Main display headings: High-contrast, elegant serif typography with expressive thin strokes */
+.font-display-serif {
+  font-family: 'Cormorant Garamond', 'Bodoni Moda', Georgia, serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* C. Taglines and highlighted phrases: Refined serif italic with calligraphic flair */
+.font-tagline-serif {
+  font-family: 'Cormorant Garamond', 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+}
+
+/* D. Cursive handwriting script matching classic cursive schoolbook letters */
+.font-cursive-handwriting {
+  font-family: 'Dancing Script', 'Alex Brush', 'Brush Script MT', cursive !important;
+  font-style: italic !important;
+}
+
+/* Supporting typography */
+.font-manrope {
+  font-family: 'Manrope', sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+}
+
+/* ── Acid Lime Welcome Accent (Restricted usage) ─────────────────────── */
+.accent-border-lime {
+  border: 1.5px solid var(--bw-accent-lime);
+  box-shadow: 0 0 20px -3px rgba(212, 255, 36, 0.22);
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--bw-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--bw-text-subtle); }
+
+/* ── Selection ───────────────────────────────────────────────────────── */
+::selection {
+  background: var(--bw-primary-muted);
+  color: var(--bw-text);
+}
+
+/* ── Focus ring ──────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--bw-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
