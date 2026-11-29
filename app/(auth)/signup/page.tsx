@@ -137,7 +137,7 @@ export default function SignupPage() {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. Manasvi"
+                  placeholder="e.g. Henry"
                   className="w-full rounded-xl pl-9 pr-3 py-2 text-sm outline-none transition-colors"
                   style={{
                     background: 'var(--bw-surface-2)',
