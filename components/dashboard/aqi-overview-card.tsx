@@ -173,29 +173,33 @@ export function AqiOverviewCard({
       {/* Gauge + Pollutants */}
       <div className="flex items-center gap-6">
         <AqiGauge
-          aqi={reading.aqi ?? (reading.category === 'insufficient-data' ? 286 : null)}
-          category={reading.category === 'insufficient-data' ? 'poor' : reading.category}
+          aqi={reading.aqi}
+          category={reading.category}
           size={160}
           strokeWidth={11}
         />
         <div className="flex flex-col gap-3 flex-1">
-          {reading.pollutants.slice(0, 3).map((p) => (
-            <div key={p.name} className="flex items-center justify-between gap-3">
-              <PollutantChip pollutant={p} />
-              <div
-                className="h-1.5 flex-1 rounded-full overflow-hidden"
-                style={{ background: 'var(--bw-surface-3)' }}
-              >
+          {reading.pollutants && reading.pollutants.length > 0 ? (
+            reading.pollutants.slice(0, 3).map((p) => (
+              <div key={p.name} className="flex items-center justify-between gap-3">
+                <PollutantChip pollutant={p} />
                 <div
-                  className="h-full rounded-full transition-all duration-700"
-                  style={{
-                    width: `${Math.min((p.value / 250) * 100, 100)}%`,
-                    background: 'var(--bw-primary)',
-                  }}
-                />
+                  className="h-1.5 flex-1 rounded-full overflow-hidden"
+                  style={{ background: 'var(--bw-surface-3)' }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{
+                      width: `${Math.min((p.value / 250) * 100, 100)}%`,
+                      background: 'var(--bw-primary)',
+                    }}
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          ) : (
+            <p className="text-xs text-slate-400 italic">No discrete criteria pollutant sensors active.</p>
+          )}
         </div>
       </div>
 

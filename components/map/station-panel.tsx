@@ -241,6 +241,16 @@ export function StationPanel({
         </div>
       </div>
 
+      {/* Archival Notice Banner when station has no fresh telemetry */}
+      {!isReporting && (
+        <div className="p-2.5 rounded-xl text-xs flex items-start gap-2 bg-amber-950/20 border border-amber-800/40 text-amber-200">
+          <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="leading-snug">
+            <strong className="text-amber-300">Archival Station Notice:</strong> No live telemetry reported in the last 24 hours. Showing last recorded measurements for historical reference.
+          </div>
+        </div>
+      )}
+
       {/* Plan Clean Route CTA (Integration) */}
       {onPlanCleanRoute && (
         <button

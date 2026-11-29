@@ -365,7 +365,7 @@ export function ImpactSection({ isStandalone = false }: { isStandalone?: boolean
           </button>
           <span className="text-xs px-3 py-1.5 rounded-xl font-mono font-bold"
                 style={{ background: 'var(--bw-surface-2)', border: '1px solid var(--bw-border)', color: 'var(--bw-primary)' }}>
-            Weekly Reduction: -18% PM2.5 Inhalation
+            {entries.length > 0 ? `Logged Actions: ${entries.length}` : 'Actions Logged: 0'}
           </span>
         </div>
       </div>
@@ -530,12 +530,17 @@ export function ImpactSection({ isStandalone = false }: { isStandalone?: boolean
           {/* Community Challenges Card */}
           <div className="p-5 rounded-2xl flex flex-col gap-4"
                style={{ background: 'var(--bw-surface-1)', border: '1px solid var(--bw-border)' }}>
-            <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4" style={{ color: '#F59E0B' }} />
-              <h3 className="text-base font-bold" style={{ color: 'var(--bw-text)' }}>Active Community Goals</h3>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4" style={{ color: '#F59E0B' }} />
+                <h3 className="text-base font-bold" style={{ color: 'var(--bw-text)' }}>Active Community Goals</h3>
+              </div>
+              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700">
+                Demo Benchmarks
+              </span>
             </div>
             <p className="text-xs" style={{ color: 'var(--bw-text-muted)' }}>
-              Join clean-air initiatives with thousands of residents across Delhi NCR.
+              Illustrative regional initiatives. Connect your local community group to track collective mitigation.
             </p>
 
             <div className="space-y-3">
@@ -572,23 +577,25 @@ export function ImpactSection({ isStandalone = false }: { isStandalone?: boolean
                 <h3 className="text-base font-bold" style={{ color: 'var(--bw-text)' }}>Weekly Clean Air Summary</h3>
               </div>
               <p className="text-xs" style={{ color: 'var(--bw-text-muted)' }}>
-                Your proactive adaptations this week prevented an estimated <strong>428 µg</strong> of PM2.5 deposition into lung alveoli.
+                {entries.length > 0 ? (
+                  <>You have documented <strong>{entries.length}</strong> clean-air actions this week across commute, indoor filtration, and personal protection.</>
+                ) : (
+                  <>No actions logged yet this week. Log your clean-air adaptations above to calculate your personal exposure audit.</>
+                )}
               </p>
 
-              <div className="mt-3 space-y-1.5 text-xs">
-                <div className="flex justify-between py-1 border-b" style={{ borderColor: 'var(--bw-border)' }}>
-                  <span style={{ color: 'var(--bw-text-muted)' }}>Masking Adherence</span>
-                  <span className="font-mono font-bold text-emerald-400">45% of total benefit</span>
+              {entries.length > 0 && (
+                <div className="mt-3 space-y-1.5 text-xs">
+                  <div className="flex justify-between py-1 border-b" style={{ borderColor: 'var(--bw-border)' }}>
+                    <span style={{ color: 'var(--bw-text-muted)' }}>Documented Actions</span>
+                    <span className="font-mono font-bold text-emerald-400">{entries.length} verified</span>
+                  </div>
+                  <div className="flex justify-between py-1 border-b" style={{ borderColor: 'var(--bw-border)' }}>
+                    <span style={{ color: 'var(--bw-text-muted)' }}>Estimated CO2 Avoided</span>
+                    <span className="font-mono font-bold text-blue-400">{totalCo2Saved.toFixed(1)} kg</span>
+                  </div>
                 </div>
-                <div className="flex justify-between py-1 border-b" style={{ borderColor: 'var(--bw-border)' }}>
-                  <span style={{ color: 'var(--bw-text-muted)' }}>Indoor HEPA Filtration</span>
-                  <span className="font-mono font-bold text-blue-400">32% of total benefit</span>
-                </div>
-                <div className="flex justify-between py-1" style={{ borderColor: 'var(--bw-border)' }}>
-                  <span style={{ color: 'var(--bw-text-muted)' }}>Commute Mode Shift</span>
-                  <span className="font-mono font-bold text-cyan-400">18% of total benefit</span>
-                </div>
-              </div>
+              )}
             </div>
 
             <div className="pt-4 mt-2 border-t" style={{ borderColor: 'var(--bw-border)' }}>

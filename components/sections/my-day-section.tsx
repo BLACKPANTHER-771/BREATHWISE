@@ -238,15 +238,20 @@ export function MyDaySection({ isStandalone = false }: { isStandalone?: boolean 
 
         <div className="flex items-center gap-3">
           <div
-            className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold"
+            className="px-3 py-1.5 rounded-xl text-xs font-mono font-bold flex items-center gap-2"
             style={{
               background: 'var(--bw-surface-2)',
               border: '1px solid var(--bw-border)',
               color: 'var(--bw-primary)',
             }}
           >
-            Estimated Inhaled PM2.5: {netEstimatedExposure} µg (
-            {reductionPct > 0 ? `-${reductionPct}%` : 'Baseline'})
+            <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-700">
+              Sample Routine
+            </span>
+            <span>
+              Inhaled PM2.5: {netEstimatedExposure} µg (
+              {reductionPct > 0 ? `-${reductionPct}%` : 'Baseline'})
+            </span>
           </div>
         </div>
       </div>
@@ -260,11 +265,21 @@ export function MyDaySection({ isStandalone = false }: { isStandalone?: boolean 
             style={{ background: 'var(--bw-surface-1)', border: '1px solid var(--bw-border)' }}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold" style={{ color: 'var(--bw-text)' }}>
-                Today&apos;s Scheduled Activities
-              </h3>
-              <span className="text-xs font-mono text-[var(--bw-text-subtle)]">4 Activities Tracked</span>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold" style={{ color: 'var(--bw-text)' }}>
+                  Today&apos;s Scheduled Activities
+                </h3>
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-slate-800 text-sky-400 border border-slate-700">
+                  Sample Profile
+                </span>
+              </div>
+              <span className="text-xs font-mono text-[var(--bw-text-subtle)]">
+                {activities.length} Activities Tracked
+              </span>
             </div>
+            <p className="text-[11px] text-slate-400">
+              Illustrative routine profile. Add or customize activities to model your personal exposure.
+            </p>
 
             <div className="space-y-3">
               {activities.map((act) => (

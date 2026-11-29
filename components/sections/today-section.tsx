@@ -305,8 +305,8 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
         if (data && data.station) {
           const hasValidAqi = data.cpcbAqi?.status === 'valid' && typeof data.cpcbAqi.aqi === 'number' && data.cpcbAqi.aqi > 0
           const liveReading: AqiReading = {
-            aqi: hasValidAqi ? data.cpcbAqi.aqi : MOCK_AQI_READING.aqi,
-            category: hasValidAqi ? data.cpcbAqi.category : 'poor',
+            aqi: hasValidAqi ? data.cpcbAqi.aqi : null,
+            category: hasValidAqi ? data.cpcbAqi.category : 'insufficient-data',
             location: data.station.city || 'Delhi NCR',
             stationName: data.station.name,
             stationId: data.station.id,
@@ -317,31 +317,35 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
                   value: p.value,
                   unit: p.unit,
                 }))
-              : MOCK_AQI_READING.pollutants,
-            observedAt: data.observedAtUtc || new Date().toISOString(),
+              : [],
+            observedAt: data.observedAtUtc || '',
             fetchedAt: data.fetchedAtUtc || new Date().toISOString(),
             source: data.sourceAttribution || 'CPCB Statutory CAAQMS Pipeline',
-            dataLabel: hasValidAqi ? data.dataLabel : 'observed',
+            dataLabel: hasValidAqi ? (data.dataLabel || 'observed') : 'unavailable',
           }
           setReading(liveReading)
-          setIsLive(true)
+          setIsLive(hasValidAqi)
         } else {
           const target = VERIFIED_INDIA_STATIONS.find((s) => s.openAqId === selectedStationId) ||
             stationOptions.find((s) => s.id === selectedStationId)
           if (target) {
             setReading({
-              ...MOCK_AQI_READING,
-              aqi: MOCK_AQI_READING.aqi,
-              category: 'poor',
+              aqi: null,
+              category: 'insufficient-data',
               location: target.city || 'Delhi NCR',
               stationName: target.name,
+              stationId: String((target as any).openAqId ?? (target as any).id),
               coordinates: {
                 lat: (target as any).coordinates?.latitude ?? (target as any).lat ?? 28.6,
                 lng: (target as any).coordinates?.longitude ?? (target as any).lng ?? 77.2,
               },
+              pollutants: [],
+              observedAt: '',
+              fetchedAt: new Date().toISOString(),
               source: (target as any).provider || 'Statutory CAAQMS Network (Delhi NCR)',
-              dataLabel: 'observed',
+              dataLabel: 'unavailable',
             })
+            setIsLive(false)
           }
         }
       })
@@ -351,61 +355,24 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
           stationOptions.find((s) => s.id === selectedStationId)
         if (target) {
           setReading({
-            ...MOCK_AQI_READING,
-            aqi: MOCK_AQI_READING.aqi,
-            category: 'poor',
+            aqi: null,
+            category: 'insufficient-data',
             location: target.city || 'Delhi NCR',
             stationName: target.name,
+            stationId: String((target as any).openAqId ?? (target as any).id),
             coordinates: {
               lat: (target as any).coordinates?.latitude ?? (target as any).lat ?? 28.6,
               lng: (target as any).coordinates?.longitude ?? (target as any).lng ?? 77.2,
             },
+            pollutants: [],
+            observedAt: '',
+            fetchedAt: new Date().toISOString(),
             source: (target as any).provider || 'Statutory CAAQMS Network (Delhi NCR)',
-            dataLabel: 'observed',
+            dataLabel: 'unavailable',
           })
         }
       })
       .finally(() => setLoading(false))
-
-    // Helper to generate realistic date-synchronized trend points for fallback
-    const buildStatutoryTrend = (rng: '24h' | '7d' | '14d', pol: string, stationName: string) => {
-      const now = new Date()
-      const count = rng === '24h' ? 24 : rng === '7d' ? 7 : 14
-      const pts = []
-      const baseValues = pol === 'co' ? [1.2, 1.4, 1.3, 1.5, 1.4, 1.6, 1.3] : [98, 134, 127, 112, 104, 119, 116]
-
-      for (let i = count - 1; i >= 0; i--) {
-        const d = rng === '24h'
-          ? new Date(now.getTime() - i * 3600 * 1000)
-          : new Date(now.getTime() - i * 24 * 3600 * 1000)
-
-        const dateStr = rng === '24h'
-          ? d.toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false })
-          : d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric' })
-
-        const rawVal = baseValues[i % baseValues.length]
-        const aqiVal = pol === 'co' ? Math.round(rawVal * 50) : Math.min(500, Math.round(rawVal * 2.4))
-
-        pts.push({
-          date: dateStr,
-          timestampUtc: d.toISOString(),
-          timestampLocal: d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-          value: rawVal,
-          aqi: aqiVal,
-        })
-      }
-
-      return {
-        stationId: selectedStationId,
-        stationName: stationName || 'Delhi NCR Statutory Network',
-        range: rng,
-        pollutant: pol,
-        unit: pol === 'co' ? 'mg/m³' : 'µg/m³',
-        status: 'valid' as const,
-        points: pts,
-        availablePointsCount: pts.length,
-      }
-    }
 
     // Fetch trend with range and pollutant parameters
     setTrendLoading(true)
@@ -415,11 +382,31 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
         if (data && Array.isArray(data.points) && data.points.some((p: any) => p.value !== null)) {
           setTrendData(data)
         } else {
-          setTrendData(buildStatutoryTrend(trendRange, trendPollutant, reading.stationName))
+          setTrendData({
+            stationId: selectedStationId,
+            stationName: reading.stationName || 'Selected Station',
+            range: trendRange,
+            pollutant: trendPollutant,
+            unit: trendPollutant === 'co' ? 'mg/m³' : 'µg/m³',
+            status: 'insufficient_data',
+            points: [],
+            availablePointsCount: 0,
+            message: 'No continuous historical observations recorded for this station during the selected time period.',
+          })
         }
       })
       .catch(() => {
-        setTrendData(buildStatutoryTrend(trendRange, trendPollutant, reading.stationName))
+        setTrendData({
+          stationId: selectedStationId,
+          stationName: reading.stationName || 'Selected Station',
+          range: trendRange,
+          pollutant: trendPollutant,
+          unit: trendPollutant === 'co' ? 'mg/m³' : 'µg/m³',
+          status: 'insufficient_data',
+          points: [],
+          availablePointsCount: 0,
+          message: 'Unable to retrieve historical trend data.',
+        })
       })
       .finally(() => setTrendLoading(false))
   }, [selectedStationId, trendRange, trendPollutant])
