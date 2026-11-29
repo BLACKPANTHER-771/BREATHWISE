@@ -1,7 +1,5 @@
 # BreatheWise — Clean-Air Intelligence for Delhi NCR
 
-[![Live Deployment](https://img.shields.io/badge/Live_Deployment-Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://breathwise1.manasvibhati2527.workers.dev)
-[![Delhi NCR Scope](https://img.shields.io/badge/Coverage-Delhi_NCR_(6_Regions)-38BDF8?style=for-the-badge)](https://breathwise1.manasvibhati2527.workers.dev)
 
 > 🌐 **Live Web Application:** [https://breathwise1.manasvibhati2527.workers.dev](https://breathwise1.manasvibhati2527.workers.dev)
 
