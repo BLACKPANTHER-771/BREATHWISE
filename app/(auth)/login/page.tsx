@@ -31,7 +31,15 @@ export default function LoginPage() {
       if (error) {
         setErrorMsg(error.message)
       } else {
-        router.push('/today')
+        let destination = '/today'
+        if (typeof window !== 'undefined') {
+          const params = new URLSearchParams(window.location.search)
+          const next = params.get('next')
+          if (next && next.startsWith('/')) {
+            destination = next
+          }
+        }
+        router.push(destination)
         router.refresh()
       }
     } catch {

@@ -38,7 +38,15 @@ export default function SignupPage() {
         setErrorMsg(error.message)
       } else if (data.session) {
         // Direct session created (e.g. if email confirmation is turned off in project)
-        window.location.href = '/onboarding'
+        let destination = '/onboarding'
+        if (typeof window !== 'undefined') {
+          const params = new URLSearchParams(window.location.search)
+          const next = params.get('next')
+          if (next && next.startsWith('/')) {
+            destination = next
+          }
+        }
+        window.location.href = destination
       } else {
         // Confirmation email sent
         setSuccess(true)

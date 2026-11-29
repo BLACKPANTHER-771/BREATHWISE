@@ -186,3 +186,33 @@ A rigorous verification of the deployed BreatheWise application (`breathwise1.ma
 - **Production Readiness**: Codebase is 100% verified, type-safe, and free of synthetic data or synchronization bugs.
 - **Redeployment Protocol**: In accordance with Scope Restrictions, automatic redeployment was NOT executed. The user can deploy the updated build to Cloudflare Workers following the documented manual steps.
 
+---
+
+## 35. Phase 7C.28: Mandatory Account Signup Gate for Visitors
+
+### 1. Objective
+Ensure that whenever an unauthenticated visitor opens any application link (such as the main URL `/` or any internal route), they are immediately directed to create an account (`/signup`), while preserving direct sign-in for existing account holders (`/login`), public API availability, and asset streaming.
+
+### 2. Architectural Implementation
+1. **Edge Auth Interception in [middleware.ts](file:///Users/manasvibhati/Desktop/BREATHWISE/lib/supabase/middleware.ts)**:
+   - Evaluates incoming session cookies against Supabase server client on every edge request.
+   - If `!user` (no active authenticated session) and the requested path is not an auth route (`/signup`, `/login`, `/forgot-password`, `/reset-password`) or API/static asset:
+     - Issues an immediate HTTP 307 redirect to `/signup`.
+     - Preserves the user's intended target path in the `?next=` query parameter (e.g. `/signup?next=%2Ftoday`).
+   - If `user` is authenticated and attempts to visit an auth page (`/signup` or `/login`), automatically redirects them into `/today`.
+2. **Deep-Link Forwarding in [login/page.tsx](file:///Users/manasvibhati/Desktop/BREATHWISE/app/(auth)/login/page.tsx) and [signup/page.tsx](file:///Users/manasvibhati/Desktop/BREATHWISE/app/(auth)/signup/page.tsx)**:
+   - On successful authentication or signup, inspects `?next=` to smoothly navigate the user to their originally intended destination rather than losing context.
+
+### 3. Verification Matrix
+| Check | Scope | Result |
+|:---|:---|:---|
+| `scripts/test-auth-gate.ts` | Root `/` unauthenticated redirect | **PASS (307 -> /signup)** |
+| `scripts/test-auth-gate.ts` | Deep page `/today` unauthenticated redirect | **PASS (307 -> /signup?next=%2Ftoday)** |
+| `scripts/test-auth-gate.ts` | `/signup` loop prevention | **PASS (200 OK)** |
+| `scripts/test-auth-gate.ts` | `/login` sign-in access | **PASS (200 OK)** |
+| `scripts/test-auth-gate.ts` | API routes `/api/*` exclusion | **PASS (200 OK)** |
+| `npx tsc --noEmit` | TypeScript type checking | **PASS (0 errors)** |
+| `npm run build` | Next.js production build | **PASS (24/24 routes)** |
+| `npm run build:cloudflare` | OpenNext edge worker compilation | **PASS (`.open-next/worker.js`)** |
+
+

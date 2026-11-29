@@ -30,34 +30,43 @@ export async function updateSession(request: NextRequest) {
     },
   })
 
-  // IMPORTANT: Do not run code between createServerClient and
-  // supabase.auth.getUser(). A simple mistake could make it very hard to debug
-  // issues with users being randomly logged out.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let user = null
+  try {
+    const { data } = await supabase.auth.getUser()
+    user = data?.user ?? null
+  } catch (err) {
+    console.warn('Middleware auth verification error:', err)
+  }
 
   const pathname = request.nextUrl.pathname
 
   // Protected route checking
   const isAuthRoute =
-    pathname.startsWith('/login') ||
     pathname.startsWith('/signup') ||
+    pathname.startsWith('/login') ||
     pathname.startsWith('/forgot-password') ||
     pathname.startsWith('/reset-password')
 
-  // If user is logged in and navigates to auth page, redirect to /today
+  const isPublicOrApi =
+    pathname.startsWith('/api') ||
+    pathname.includes('.') ||
+    pathname.startsWith('/_next')
+
+  // If user is logged in and navigates to an auth page, redirect to /today
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/today'
     return NextResponse.redirect(url)
   }
 
-  // If user is NOT logged in and navigates to onboarding, redirect to /login
-  if (!user && pathname.startsWith('/onboarding')) {
+  // If visitor is NOT logged in and attempting to open the app or any dashboard page,
+  // immediately redirect them to /signup to create an account.
+  if (!user && !isAuthRoute && !isPublicOrApi) {
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    url.searchParams.set('next', '/onboarding')
+    url.pathname = '/signup'
+    if (pathname !== '/' && pathname !== '') {
+      url.searchParams.set('next', pathname)
+    }
     return NextResponse.redirect(url)
   }
 
