@@ -209,6 +209,9 @@ export function StationPanel({
           >
             {station.name}
           </h3>
+          <p className="text-[11px] font-medium text-sky-300 mt-0.5">
+            View live pollutant concentrations and compliance status for the selected station.
+          </p>
           <p className="text-[11px] mt-0.5" style={{ color: 'var(--bw-text-muted)' }}>
             Agency: <span className="font-semibold text-slate-200">{station.provider}</span> · ID: <span className="font-mono text-cyan-400">{station.openAqId}</span>
           </p>
@@ -415,6 +418,9 @@ export function StationPanel({
                 {forecastData?.status === 'active' ? 'Active 120h Cycle' : forecastData?.status === 'stale' ? 'Stale Cycle (>24h)' : 'Awaiting Publication'}
               </span>
             </div>
+            <p className="text-[10px] font-medium text-sky-300">
+              Review 72-hour CPCB NAQI model forecast projections for the selected station.
+            </p>
             <p className="text-[10px] text-slate-400">
               {forecastData?.status === 'active'
                 ? `Validated ECMWF-IFS-CAMS cycle anchored at ${forecastData.cycleAnchorAt ? new Date(forecastData.cycleAnchorAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''} IST.`

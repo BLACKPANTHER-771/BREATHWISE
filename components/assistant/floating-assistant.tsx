@@ -187,7 +187,10 @@ export function FloatingAssistant() {
                       {activeSource === 'gemini' ? 'Gemini' : 'Rule Engine'}
                     </span>
                   </div>
-                  <p className="text-[10px] font-mono truncate max-w-[240px]" style={{ color: 'var(--bw-text-muted)' }}>
+                  <p className="text-[10px] text-sky-300 font-medium truncate max-w-[240px]">
+                    Ask Gemini clean-air intelligence questions regarding your local air quality and health precautions.
+                  </p>
+                  <p className="text-[9px] font-mono truncate max-w-[240px]" style={{ color: 'var(--bw-text-muted)' }}>
                     {activeLocationLabel}
                   </p>
                 </div>

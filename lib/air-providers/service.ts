@@ -211,13 +211,46 @@ export class AirQualityService {
     staleCount: number;
     neverReportedCount: number;
   }> {
+    const requestedLimit = options.limit || 100;
+    const page1Limit = Math.min(requestedLimit, 100);
+
     const response = await this.openAq.getLocations({
       bbox: options.bbox,
       countries_id: options.countryId,
       city: options.city,
       page: options.page || 1,
-      limit: options.limit || 100,
+      limit: page1Limit,
     });
+
+    let allResults = [...(response.results || [])];
+    const totalFound = typeof response.meta?.found === 'number'
+      ? response.meta.found
+      : (typeof response.meta?.found === 'string' ? parseInt(response.meta.found, 10) : allResults.length);
+
+    // If caller requests > 100 stations on page 1 and OpenAQ reports more available, fetch page 2
+    if ((!options.page || options.page === 1) && requestedLimit > 100 && totalFound > 100) {
+      try {
+        const remainingLimit = Math.min(requestedLimit - 100, 100);
+        const page2Response = await this.openAq.getLocations({
+          bbox: options.bbox,
+          countries_id: options.countryId,
+          city: options.city,
+          page: 2,
+          limit: remainingLimit,
+        });
+        if (page2Response?.results?.length) {
+          const existingIds = new Set(allResults.map((r) => r.id));
+          for (const loc of page2Response.results) {
+            if (!existingIds.has(loc.id)) {
+              allResults.push(loc);
+              existingIds.add(loc.id);
+            }
+          }
+        }
+      } catch (p2Err) {
+        console.warn('Page 2 station discovery failed, continuing with page 1 results', p2Err);
+      }
+    }
 
     const nowMs = Date.now();
     const stations: NormalizedStation[] = [];
@@ -225,7 +258,7 @@ export class AirQualityService {
     let staleCount = 0;
     let neverReportedCount = 0;
 
-    for (const loc of response.results) {
+    for (const loc of allResults) {
       const sensors = Array.from(
         new Set(loc.sensors.map((s) => s.parameter.name.toLowerCase()))
       );
@@ -256,10 +289,6 @@ export class AirQualityService {
         availableSensors: sensors,
       });
     }
-
-    const totalFound = typeof response.meta?.found === 'number'
-      ? response.meta.found
-      : (typeof response.meta?.found === 'string' ? parseInt(response.meta.found, 10) : stations.length);
 
     return {
       stations,

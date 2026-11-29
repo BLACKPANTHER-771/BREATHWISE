@@ -8,6 +8,7 @@
 import { StationData } from '@/components/map/station-panel';
 
 export interface StationFilters {
+  region: string;    // 'all-ncr' | 'new-delhi' | 'faridabad' | 'ghaziabad' | 'noida' | 'gurugram' | 'greater-noida'
   pollutant: string; // 'all' | 'pm25' | 'pm10' | 'no2' | 'so2' | 'co' | 'o3'
   category: string;  // 'all' | 'good' | 'satisfactory' | 'moderate' | 'poor' | 'very_poor' | 'severe' | 'insufficient'
   freshness: string; // 'all' | 'active' | 'stale' | 'unavailable'
@@ -15,11 +16,70 @@ export interface StationFilters {
 }
 
 export const DEFAULT_STATION_FILTERS: StationFilters = {
+  region: 'all-ncr',
   pollutant: 'all',
   category: 'all',
   freshness: 'all',
   provider: 'all',
 };
+
+/**
+ * Checks whether a station belongs to a designated NCR region.
+ */
+export function isStationInRegion(station: StationData, regionId: string): boolean {
+  if (!regionId || regionId === 'all-ncr') return true;
+  const name = (station.name || '').toLowerCase();
+  const city = (station.city || '').toLowerCase();
+  const lat = station.coordinates?.latitude;
+  const lng = station.coordinates?.longitude;
+
+  switch (regionId) {
+    case 'greater-noida':
+      if (city.includes('greater noida') || name.includes('greater noida') || name.includes('knowledge park')) return true;
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        return lng >= 77.40 && lng <= 77.62 && lat >= 28.38 && lat <= 28.62;
+      }
+      return false;
+    case 'noida':
+      if ((city.includes('noida') || name.includes('noida')) && !city.includes('greater noida') && !name.includes('greater noida') && !name.includes('knowledge park')) return true;
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        return lng >= 77.28 && lng <= 77.42 && lat >= 28.48 && lat <= 28.65;
+      }
+      return false;
+    case 'faridabad':
+      if (city.includes('faridabad') || name.includes('faridabad') || name.includes('hspcb')) return true;
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        return lng >= 77.20 && lng <= 77.42 && lat >= 28.28 && lat <= 28.48;
+      }
+      return false;
+    case 'ghaziabad':
+      if (city.includes('ghaziabad') || name.includes('ghaziabad') || name.includes('vasundhara') || name.includes('sanjay nagar') || name.includes('loni') || name.includes('indirapuram')) return true;
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        return lng >= 77.25 && lng <= 77.52 && lat >= 28.58 && lat <= 28.78;
+      }
+      return false;
+    case 'gurugram':
+      if (city.includes('gurugram') || city.includes('gurgaon') || name.includes('gurugram') || name.includes('gurgaon') || name.includes('gwal pahari') || name.includes('vikas sadan')) return true;
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        return lng >= 76.88 && lng <= 77.16 && lat >= 28.32 && lat <= 28.56;
+      }
+      return false;
+    case 'new-delhi':
+      if (
+        (city.includes('delhi') || name.includes('delhi') || name.includes('dpcc') || name.includes('cpcb') || name.includes('imd')) &&
+        !city.includes('noida') && !name.includes('noida') &&
+        !city.includes('faridabad') && !name.includes('faridabad') &&
+        !city.includes('ghaziabad') && !name.includes('ghaziabad') &&
+        !city.includes('gurugram') && !city.includes('gurgaon') && !name.includes('gurugram') && !name.includes('gurgaon')
+      ) return true;
+      if (typeof lat === 'number' && typeof lng === 'number') {
+        return lng >= 76.98 && lng <= 77.36 && lat >= 28.44 && lat <= 28.88;
+      }
+      return false;
+    default:
+      return true;
+  }
+}
 
 export const POLLUTANT_FILTER_OPTIONS = [
   { id: 'all', label: 'All Pollutants' },
@@ -66,6 +126,13 @@ export function matchesStationFilters(
   liveAqi?: number | null
 ): boolean {
   if (!station) return false;
+
+  // 0. Region filter
+  if (filters.region && filters.region !== 'all-ncr') {
+    if (!isStationInRegion(station, filters.region)) {
+      return false;
+    }
+  }
 
   // 1. Pollutant filter
   if (filters.pollutant && filters.pollutant !== 'all') {

@@ -16,6 +16,7 @@ import {
   Sparkles,
   ArrowRight,
   ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import {
   CleanRoutePlan,
@@ -53,6 +54,7 @@ export function CleanRoutePanel({
   onPlanCalculated,
   onClose,
 }: CleanRoutePanelProps) {
+  const [isCollapsed, setIsCollapsed] = useState(false)
   const [internalMode, setInternalMode] = useState<'preset' | 'custom'>(routeMode)
   const currentMode = onRouteModeChange ? routeMode : internalMode
 
@@ -308,6 +310,50 @@ export function CleanRoutePanel({
     }
   }
 
+  if (isCollapsed) {
+    return (
+      <div
+        className="pointer-events-auto flex items-center justify-between gap-3 px-3 py-2 rounded-xl shadow-2xl backdrop-blur-md border animate-in fade-in"
+        style={{
+          background: 'rgba(3, 4, 7, 0.94)',
+          borderColor: 'var(--bw-border)',
+        }}
+      >
+        <div className="flex items-center gap-2 overflow-hidden">
+          <div className="p-1 rounded-lg bg-sky-500/10 text-sky-400 shrink-0">
+            <Sparkles className="h-3.5 w-3.5" />
+          </div>
+          <div className="flex flex-col truncate">
+            <span className="text-[11px] font-bold text-white truncate">
+              {plan?.cleanRoute?.title || 'Clean-Air Route Active'}
+            </span>
+            <span className="text-[9px] text-slate-400 truncate">
+              {plan?.origin?.name?.split(',')[0] || 'Origin'} → {plan?.destination?.name?.split(',')[0] || 'Destination'}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            onClick={() => setIsCollapsed(false)}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-sky-600/30 border border-sky-500/40 text-sky-300 hover:bg-sky-600/40 transition cursor-pointer"
+            title="Expand route panel"
+          >
+            <ChevronDown className="h-3 w-3" />
+            <span>Expand</span>
+          </button>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-lg hover:opacity-80 transition cursor-pointer text-slate-400 hover:text-white"
+            aria-label="Close clean route panel"
+            title="Close clean route"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div
       className="p-3.5 sm:p-4 rounded-2xl flex flex-col gap-3 shadow-2xl backdrop-blur-xl border text-slate-100 max-h-full overflow-y-auto pointer-events-auto"
@@ -338,20 +384,31 @@ export function CleanRoutePanel({
                 Station-Evaluated
               </span>
             </div>
-            <p className="text-[10px]" style={{ color: 'var(--bw-text-subtle)' }}>
-              Compare travel time and station-estimated pollution exposure
+            <p className="text-[10px] text-sky-300 font-medium">
+              Plan routes between points to compare travel exposure against ambient station readings.
             </p>
           </div>
         </div>
 
-        <button
-          onClick={onClose}
-          className="p-1 rounded-lg hover:opacity-80 transition cursor-pointer shrink-0"
-          style={{ background: 'var(--bw-surface-2)', color: 'var(--bw-text-subtle)' }}
-          aria-label="Close clean route panel"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            onClick={() => setIsCollapsed(true)}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-medium transition cursor-pointer"
+            style={{ background: 'var(--bw-surface-2)', color: 'var(--bw-text-subtle)' }}
+            title="Collapse route panel to inspect map"
+          >
+            <ChevronUp className="h-3 w-3" />
+            <span>Collapse</span>
+          </button>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-lg hover:opacity-80 transition cursor-pointer"
+            style={{ background: 'var(--bw-surface-2)', color: 'var(--bw-text-subtle)' }}
+            aria-label="Close clean route panel"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
 
       {/* Travel Mode Selector */}

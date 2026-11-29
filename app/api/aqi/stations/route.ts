@@ -100,8 +100,16 @@ export async function GET(request: Request) {
         total: fallbackList.length,
         activeCount: fallbackList.filter((s) => s.isActive).length,
         staleCount: fallbackList.filter((s) => s.freshness === 'stale').length,
-        neverReportedCount: 0,
+        neverReportedCount: fallbackList.filter((s) => s.freshness === 'never_reported').length,
         stations: fallbackList,
+        pagination: {
+          page: 1,
+          limit: fallbackList.length,
+          returnedCount: fallbackList.length,
+          totalFound: fallbackList.length,
+          hasMore: false,
+          isTruncated: false,
+        },
         notice: 'Displaying verified statutory CAAQMS network directory.',
       });
     } catch {

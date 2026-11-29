@@ -452,7 +452,10 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight" style={{ color: 'var(--bw-text)' }}>
                 Today&apos;s Air Quality &amp; Daily Context
               </h2>
-              <p className="text-xs" style={{ color: 'var(--bw-text-muted)' }}>
+              <p className="text-xs font-semibold text-sky-400 mt-1">
+                Actionable health and exercise guidance based on current station exposure.
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--bw-text-muted)' }}>
                 Real-time Indian CPCB NAQI calculation, multi-pollutant sensors, and adaptive daily advisories.
               </p>
             </div>

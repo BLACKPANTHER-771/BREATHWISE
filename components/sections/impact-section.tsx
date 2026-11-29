@@ -346,7 +346,7 @@ export function ImpactSection({ isStandalone = false }: { isStandalone?: boolean
             </h2>
             <p className="text-xs font-semibold text-emerald-400 mt-1 flex items-center gap-1.5">
               <span>👉</span>
-              <span>Log the clean-air actions you complete to track your personal impact and progress toward community milestones.</span>
+              <span>Log completed actions to track your progress over time. Log the clean-air actions you complete to track your personal impact and progress toward community milestones.</span>
             </p>
             <p className="text-xs mt-0.5" style={{ color: 'var(--bw-text-muted)' }}>
               BreatheWise calculates your personal PM2.5 lung deposition avoidance and generates your verifiable clean-air audit.

@@ -61,6 +61,8 @@ export interface AqiMapProps {
   filters?: StationFilters
   onFiltersChange?: (filters: StationFilters) => void
   filteredStations?: StationData[]
+  activePreset?: MapPresetKey
+  onPresetChange?: (preset: MapPresetKey) => void
   className?: string
 }
 
@@ -164,6 +166,8 @@ export function AqiMap({
   filters: propFilters,
   onFiltersChange,
   filteredStations: propFilteredStations,
+  activePreset: propActivePreset,
+  onPresetChange: propOnPresetChange,
   className = '',
 }: AqiMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
@@ -172,7 +176,22 @@ export function AqiMap({
   const popupRef = useRef<MapLibrePopup | null>(null)
   const fallbackAppliedRef = useRef(false)
 
-  const [activePreset, setActivePreset] = useState<MapPresetKey>('all-ncr')
+  const [activePreset, setActivePreset] = useState<MapPresetKey>(propActivePreset || 'all-ncr')
+
+  // Keep internal preset in sync if parent updates controlled activePreset
+  useEffect(() => {
+    if (propActivePreset && propActivePreset !== activePreset) {
+      setActivePreset(propActivePreset)
+      if (mapRef.current) {
+        const target = PRESET_VIEWS[propActivePreset]
+        mapRef.current.flyTo({
+          center: target.center,
+          zoom: target.zoom,
+          essential: true,
+        })
+      }
+    }
+  }, [propActivePreset])
   const [activeStyle, setActiveStyle] = useState<'hybrid' | 'dark' | 'streets'>('hybrid')
   const [satelliteSource, setSatelliteSource] = useState<'maptiler' | 'direct'>('direct')
   const [searchQuery, setSearchQuery] = useState('')
@@ -864,6 +883,7 @@ export function AqiMap({
   // 7. Preset view change handler
   const handlePresetChange = (preset: MapPresetKey) => {
     setActivePreset(preset)
+    propOnPresetChange?.(preset)
     setShowCleanRoute(false) // Exit route view to give unhindered regional view
     if (!mapRef.current) return
     const target = PRESET_VIEWS[preset]

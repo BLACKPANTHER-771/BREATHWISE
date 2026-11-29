@@ -227,6 +227,9 @@ export function MyDaySection({ isStandalone = false }: { isStandalone?: boolean 
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight" style={{ color: 'var(--bw-text)' }}>
               My Day — Pollution-Aware Daily Planner
             </h2>
+            <p className="text-xs font-semibold text-sky-400 mt-1">
+              Optimize your daily commute and schedule to minimize peak pollution exposure.
+            </p>
             <p className="text-xs mt-0.5" style={{ color: 'var(--bw-text-muted)' }}>
               Schedule optimization, commute route exposure shift, safe workout windows and What-If scenario explorer.
             </p>

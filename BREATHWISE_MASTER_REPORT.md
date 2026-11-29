@@ -1,0 +1,110 @@
+
+
+---
+
+## 33. Phase 7C.26: Map/Station Synchronization, Complete Station Discovery & Section Guidance
+
+### 1. Root Cause Analysis
+
+#### A. Map & Station Panel Mismatch (DTU / Anand Vihar Jump)
+- **Root Cause**: Two contributing factors created the mismatch:
+  1. **Decoupled Region Control**: In `components/map/aqi-map.tsx`, regional preset buttons (`activePreset`: 'all-ncr', 'new-delhi', 'faridabad', 'ghaziabad', 'noida', 'gurugram', 'greater-noida') flew the map camera to the target coordinates but did not update the station list or the canonical selected station in `components/sections/air-section.tsx`.
+  2. **Rogue Viewport Re-selection**: `AqiMap` attached a `moveend` event listener calling `onViewportChange(visibleStations)`. In `air-section.tsx`, `handleViewportChange` checked if the current station was in the bounding box; during map camera flights or user pans, if the target station was not yet within the viewport, it arbitrarily re-assigned `selectedStationId` to the first active station in the current viewport (frequently Delhi Technological University or Anand Vihar). This interrupted the camera flight and reset `StationPanel` and `AqiTrendChart` to DTU.
+
+#### B. Station Network Truncation (Missing Stations)
+- **Root Cause**:
+  1. OpenAQ v3 `/locations` enforces a hard server-side pagination ceiling of 100 locations per request.
+  2. `app/api/aqi/stations/route.ts` requested `limit=200`, but `lib/air-providers/service.ts` only performed a single request to `/locations?page=1&limit=100`, discarding the remaining matching stations across NCR.
+  3. Stations across Greater Noida, Ghaziabad, and Faridabad located beyond the first 100 records were truncated, and the UI displayed a partial count as if it were the entire network.
+
+---
+
+### 2. Implementation & Design
+
+#### A. Shared Canonical Selected-Station State
+- Replaced fragmented state with a single canonical `selectedStationId` in `components/sections/air-section.tsx`.
+- All station-dependent components derive strictly from `selectedStationId`:
+  - **Map Markers**: Highlighted via GeoJSON feature property `isSelected: selectedStationId === s.openAqId`. Clicking a marker calls `handleStationSelect(st)`.
+  - **Station Directory**: Selected station card highlighted with glowing border and primary theme color. Clicking a card smoothly centers the map via `map.flyTo({ center: [lng, lat], zoom: Math.max(getZoom(), 12.5), essential: true })`.
+  - **Station Panel (`StationPanel`)**: Displays live observations, pollutant cards, CPCB sub-index, and station metadata derived from `selectedStationId`.
+  - **Historical Trend Chart (`AqiTrendChart`)**: Queries `/api/aqi/trend?stationId=${selectedStationId}&range=${trendRange}&pollutant=${trendPollutant}` and updates dynamically.
+- Eliminated rogue re-assignment on `moveend`: `handleViewportChange` no longer overrides `selectedStationId` during user panning.
+
+#### B. Synchronized 6 NCR Region Filtering
+- Added `region` property to `StationFilters` and `DEFAULT_STATION_FILTERS` in `lib/air-providers/station-filters.ts`.
+- Implemented `isStationInRegion(station, regionId)` supporting strictly the 6 statutory NCR regions:
+  1. `new-delhi`: Delhi proper (DPCC/CPCB/IMD)
+  2. `faridabad`: HSPCB monitoring stations
+  3. `ghaziabad`: UPPCB monitoring stations (Vasundhara, Sanjay Nagar, Loni, Indirapuram)
+  4. `noida`: UPPCB monitoring stations (Sector-62, Sector-125, Sector-1)
+  5. `gurugram`: HSPCB monitoring stations (Vikas Sadan, Sector-51, Gwal Pahari)
+  6. `greater-noida`: UPPCB monitoring stations (Knowledge Park III, Knowledge Park V)
+  7. `all-ncr`: Complete NCR network overview
+- Connected controlled `activePreset={selectedRegion}` and `onPresetChange={handlePresetChange}` between `AirSection` and `AqiMap`.
+- If a region filter excludes the currently selected station, the application automatically selects the first active station within that region.
+
+#### C. Complete Station Discovery & Multi-Page Ingestion
+- In `lib/air-providers/service.ts`, enhanced `getStations` to detect when `requestedLimit > 100` and `totalFound > 100`, automatically fetching page 2 and merging results using a `Set<number>` on location IDs to eliminate duplicates.
+- In `app/api/aqi/stations/route.ts`, returned comprehensive pagination metadata: `returnedCount`, `totalFound`, `hasMore`, `isTruncated`.
+- Updated `air-section.tsx` status badge to honestly disclose loaded versus total count: `"{activeCount} active / {loadedCount} of {total} loaded"` (or `"{loadedCount} total"` when all are loaded).
+- Search query filtering searches across all loaded stations and relaxes strict region constraints when a text query is entered, enabling cross-region discovery.
+
+#### D. Collapsible Clean-Air Route Panel
+- In `components/map/clean-route-panel.tsx`, added `isCollapsed` state with `Expand` and `Collapse` buttons.
+- When collapsed, renders a sleek, compact floating badge displaying the active route corridor, ensuring 100% of map markers on the left side remain unobstructed.
+
+#### E. Standardized Section Guidance (12 Sections)
+Added exactly one concise, helpful instructional line immediately below each major dashboard section heading:
+1. **Delhi NCR map and region filters**: `"Choose a region or select a station marker to explore local readings."`
+2. **Clean-air route planner**: `"Plan routes between points to compare travel exposure against ambient station readings."`
+3. **Station list and search**: `"Search by station name or region, then select a station to view its readings."`
+4. **Selected station / pollutant details**: `"View live pollutant concentrations and compliance status for the selected station."`
+5. **Historical trend chart**: `"Select a pollutant and time range to compare recent measurements."`
+6. **Atmospheric model forecast**: `"Review 72-hour CPCB NAQI model forecast projections for the selected station."`
+7. **Indoor air quality**: `"Audit rooms to calculate personal indoor PM2.5 infiltration and protection levels."`
+8. **Today / daily recommendations**: `"Actionable health and exercise guidance based on current station exposure."`
+9. **My Day / routine**: `"Optimize your daily commute and schedule to minimize peak pollution exposure."`
+10. **MyHome / indoor setup**: `"Configure your home layout and air purifiers to improve indoor air security."`
+11. **Impact / action logging**: `"Log completed actions to track your progress over time."`
+12. **AI assistant**: `"Ask Gemini clean-air intelligence questions regarding your local air quality and health precautions."`
+
+---
+
+### 3. Verification & Build Results
+
+| Verification Suite | Target | Output / Coverage | Result |
+| :--- | :--- | :--- | :--- |
+| **Phase 7C.26 Sync Suite** | `scripts/test-phase7c26-sync.ts` | **44 / 44 Assertions** | **PASS (100%)** |
+| **Phase 7C.26 Corrections Suite**| `scripts/test-phase7c26-corrections.ts` | **43 / 43 Assertions** | **PASS (100%)** |
+| **TypeScript Engine** | `npx tsc --noEmit` | **0 Errors** across all files | **PASS (100%)** |
+| **Next.js Production Build** | `npm run build` | **24 / 24 Routes Compiled** | **PASS (100%)** |
+| **Cloudflare OpenNext Build** | `npm run build:cloudflare` | **`.open-next/worker.js`** | **PASS (100%)** |
+
+---
+
+### 4. Files Changed
+
+1. `lib/air-providers/service.ts`: Implemented multi-page OpenAQ v3 fetching for limits > 100, Set-based deduplication, and accurate metadata.
+2. `lib/air-providers/station-filters.ts`: Added `region` to `StationFilters`, implemented `isStationInRegion`, updated `matchesStationFilters` and `filterStations`.
+3. `app/api/aqi/stations/route.ts`: Added pagination metadata to statutory fallback and API responses.
+4. `components/map/aqi-map.tsx`: Added `activePreset` and `onPresetChange` to `AqiMapProps`, connected camera fly-to on station selection, wired preset synchronization.
+5. `components/map/clean-route-panel.tsx`: Added collapsible/expandable state and section guidance line.
+6. `components/sections/air-section.tsx`: Centralized canonical `selectedStationId`, added region synchronization, removed rogue `moveend` re-assignment, added section guidance lines.
+7. `components/map/station-panel.tsx`: Added section guidance lines for station details and atmospheric model forecast.
+8. `components/dashboard/indoor-air-card.tsx`: Added section guidance line for indoor air quality.
+9. `components/sections/today-section.tsx`: Added section guidance line for today recommendations.
+10. `components/sections/my-day-section.tsx`: Added section guidance line for My Day routine.
+11. `components/sections/my-home-section.tsx`: Added section guidance line for MyHome setup.
+12. `components/sections/impact-section.tsx`: Added section guidance line for action logging.
+13. `components/assistant/floating-assistant.tsx`: Added section guidance line for AI assistant.
+14. `scripts/test-phase7c26-sync.ts`: Created comprehensive automated test suite covering all 8 requirements.
+
+---
+
+### 5. Remaining Deployment Blockers
+- **Zero code blockers**. All 8 Phase 7C.26 requirements verified and passing.
+- In accordance with instructions:
+  - **No automated deployment** was executed.
+  - **No forecast published**.
+  - **No Cron triggers activated**.
+  - **No hosted SQL executed or Supabase schema modified**.

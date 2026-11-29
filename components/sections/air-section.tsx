@@ -29,7 +29,9 @@ import {
   StationFilters,
   DEFAULT_STATION_FILTERS,
   filterStations,
+  isStationInRegion,
 } from '@/lib/air-providers/station-filters'
+import { MapPresetKey } from '@/lib/air-providers/india-stations'
 
 // Client-side only dynamic import for MapLibre GL JS to prevent SSR issues
 const AqiMap = dynamic(() => import('@/components/map/aqi-map').then((m) => m.AqiMap), {
@@ -94,6 +96,7 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
     return 8182 // Instant Knowledge Park III default
   })
   const [hoveredStation, setHoveredStation] = useState<StationData | null>(null)
+  const [selectedRegion, setSelectedRegion] = useState<MapPresetKey>('all-ncr')
   const [searchQuery, setSearchQuery] = useState('')
   const [filters, setFilters] = useState<StationFilters>(DEFAULT_STATION_FILTERS)
   const [liveAqiMap, setLiveAqiMap] = useState<Record<number, number>>({})
@@ -250,11 +253,36 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
 
   const activeCount = stations.filter((s) => s.isActive).length
 
+  const handlePresetChange = (preset: MapPresetKey) => {
+    setSelectedRegion(preset)
+    setFilters((prev) => ({ ...prev, region: preset }))
+
+    // If current selected station is outside the new region, select a valid station in that region
+    if (preset !== 'all-ncr') {
+      const regionStations = stations.filter((st) => isStationInRegion(st, preset))
+      const isCurrentInRegion = regionStations.some((st) => st.openAqId === selectedStationId)
+      if (!isCurrentInRegion) {
+        const activeInRegion = regionStations.find((st) => st.isActive) || regionStations[0]
+        if (activeInRegion) {
+          setSelectedStationId(activeInRegion.openAqId)
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('bw_selected_station_id', String(activeInRegion.openAqId))
+          }
+        }
+      }
+    }
+  }
+
   const handleStationSelect = (st: StationData) => {
     setSelectedStationId(st.openAqId)
     setHoveredStation(null) // Lock the selection
     if (typeof window !== 'undefined') {
       localStorage.setItem('bw_selected_station_id', String(st.openAqId))
+    }
+    // If the selected station is outside the active region filter, reset region to all-ncr
+    if (selectedRegion !== 'all-ncr' && !isStationInRegion(st, selectedRegion)) {
+      setSelectedRegion('all-ncr')
+      setFilters((prev) => ({ ...prev, region: 'all-ncr' }))
     }
     // On mobile, automatically open the drawer when a station is clicked
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
@@ -262,21 +290,9 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
     }
   }
 
-  const handleViewportChange = useCallback((visible: StationData[]) => {
-    if (visible.length === 0) {
-      setSelectedStationId(null)
-      return
-    }
-
-    setSelectedStationId((currentId) => {
-      // If current station is in the visible list, retain it
-      if (currentId && visible.some((s) => s.openAqId === currentId)) {
-        return currentId
-      }
-      // Otherwise select active station in this viewport
-      const activeInView = visible.find((s) => s.isActive)
-      return activeInView ? activeInView.openAqId : visible[0].openAqId
-    })
+  const handleViewportChange = useCallback((_visible: StationData[]) => {
+    // Strictly preserve canonical selectedStationId during panning/zooming.
+    // Map viewports inform bounds without overwriting the user's selected station.
   }, [])
 
   return (
@@ -299,6 +315,9 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight" style={{ color: 'var(--bw-text)' }}>
               Delhi NCR Air Quality Intelligence &amp; Interactive Map
             </h2>
+            <p className="text-xs font-semibold text-sky-400 mt-1">
+              Choose a region or select a station marker to explore local readings.
+            </p>
             <p className="text-xs mt-0.5" style={{ color: 'var(--bw-text-muted)' }}>
               Continuous statutory CAAQMS monitoring network across Delhi NCR (New Delhi, Faridabad, Ghaziabad, Noida, Gurugram, Greater Noida) with real-time CPCB NAQI calculation and sensor deduplication.
             </p>
@@ -340,6 +359,8 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
             filteredStations={filteredStations}
             filters={filters}
             onFiltersChange={setFilters}
+            activePreset={selectedRegion}
+            onPresetChange={handlePresetChange}
             selectedStationId={selectedStationId}
             onSelectStation={handleStationSelect}
             onHoverStation={setHoveredStation}
@@ -412,14 +433,16 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
                 {stationMeta && (
                   <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/60 flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    <strong className="text-emerald-400 font-semibold">{stationMeta.activeCount} active</strong>
+                    <strong className="text-emerald-400 font-semibold">{activeCount} active</strong>
                     <span className="text-slate-500">/</span>
-                    <span className="text-slate-400">{stationMeta.total} total</span>
+                    <span className="text-slate-400">
+                      {stations.length < stationMeta.total ? `${stations.length} of ${stationMeta.total} loaded` : `${stations.length} total`}
+                    </span>
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 leading-snug">
-                Showing {filteredStations.length} CAAQMS statutory monitoring stations across Delhi NCR.
+              <p className="text-[11px] font-medium text-sky-300 leading-snug">
+                Search by station name or region, then select a station to view its readings.
               </p>
             </CardHeader>
 
@@ -572,6 +595,9 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
                 <Calendar className="h-4 w-4" style={{ color: 'var(--bw-primary)' }} />
                 <CardTitle>Historical Trend — {trendRange === '24h' ? 'Last 24 Hours' : trendRange === '14d' ? 'Last 14 Days' : 'Last 7 Days'}</CardTitle>
               </div>
+              <p className="text-xs font-medium text-sky-300 mt-0.5">
+                Select a pollutant and time range to compare recent measurements.
+              </p>
               <span className="text-xs" style={{ color: 'var(--bw-text-subtle)' }}>
                 {selectedStation?.name || 'Selected Station'}
               </span>

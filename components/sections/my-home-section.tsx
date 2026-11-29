@@ -394,6 +394,9 @@ export function MyHomeSection({ isStandalone = false }: { isStandalone?: boolean
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight" style={{ color: 'var(--bw-text)' }}>
               MyHome Indoor Sanctuary &amp; Microclimate
             </h2>
+            <p className="text-xs font-semibold text-sky-400 mt-1">
+              Configure your home layout and air purifiers to improve indoor air security.
+            </p>
             <p className="text-xs mt-0.5" style={{ color: 'var(--bw-text-muted)' }}>
               Room audits, family vulnerability matrix, HEPA purifier CADR sizing and ventilation control.
             </p>

@@ -86,6 +86,9 @@ export function IndoorAirCard({
           <Home className="h-4 w-4" style={{ color: 'var(--bw-primary)' }} />
           <CardTitle>Indoor Air Quality</CardTitle>
         </div>
+        <p className="text-xs text-sky-300 font-medium mt-0.5">
+          Audit rooms to calculate personal indoor PM2.5 infiltration and protection levels.
+        </p>
         <div className="flex items-center gap-1.5 flex-wrap">
           {isDemo && (
             <span
