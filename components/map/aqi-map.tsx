@@ -120,7 +120,15 @@ export const SATELLITE_HYBRID_DIRECT_STYLE: any = {
 }
 
 const isRealMapTilerKey = (k?: string): boolean =>
-  Boolean(k && k.trim() && !k.includes('placeholder') && !k.includes('your_') && k !== 'null' && k !== 'undefined')
+  Boolean(
+    k &&
+    k.trim() &&
+    !k.includes('placeholder') &&
+    !k.includes('your_') &&
+    k !== 'null' &&
+    k !== 'undefined' &&
+    k !== 'xfq3IPq4TdqMT6JDt6W8'
+  )
 
 const MAP_STYLES: Record<
   'hybrid' | 'dark' | 'streets',

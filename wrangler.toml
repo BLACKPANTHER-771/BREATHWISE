@@ -14,7 +14,6 @@ binding = "ASSETS"
 NEXT_PUBLIC_APP_URL = "https://breathwise.manasvibhati2527.workers.dev"
 NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
-NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
 
 # ── Preview Environment (Staging / PR Validation) ─────────────────────────────
 [env.preview]
@@ -29,7 +28,6 @@ binding = "ASSETS"
 NEXT_PUBLIC_APP_URL = "https://breathewise-preview.manasvibhati2527.workers.dev"
 NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
-NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
 
 # ── Production Environment ───────────────────────────────────────────────────
 [env.production]
@@ -44,7 +42,6 @@ binding = "ASSETS"
 NEXT_PUBLIC_APP_URL = "https://breathwise.manasvibhati2527.workers.dev"
 NEXT_PUBLIC_SUPABASE_URL = "https://kuqeskcvfyjqjxbdcsbu.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zCuJdgCnF0b10zM0i3Y3mg_vbcyGICj"
-NEXT_PUBLIC_MAPTILER_API_KEY = "xfq3IPq4TdqMT6JDt6W8"
 
 # ── Production Secrets Governance ────────────────────────────────────────────
 # Production and Preview secrets must NEVER be committed to Git.
