@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "opennextjs-cloudflare build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "build:cloudflare": "opennextjs-cloudflare build",
@@ -30,6 +30,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.17.6",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
