@@ -210,26 +210,23 @@ export async function GET(request: Request) {
       );
     }
 
-    // 4. Server-Side Token Availability Check
+    // 4. Server-Side Routing Provider Selection (Mapbox or OSRM Real-Road Router)
     const mapboxToken = process.env.MAPBOX_ACCESS_TOKEN || '';
-    if (!mapboxToken || mapboxToken.trim().length === 0) {
-      return NextResponse.json(
-        {
-          error: 'Mapbox Directions API is not configured on server. MAPBOX_ACCESS_TOKEN is missing.',
-          code: 'MAPBOX_TOKEN_MISSING',
-          isConfigured: false,
-        },
-        { status: 503 }
-      );
+    let routingUrl = '';
+
+    if (mapboxToken && mapboxToken.trim().length > 0) {
+      let profile = 'mapbox/driving-traffic';
+      if (mode === 'walking') profile = 'mapbox/walking';
+      else if (mode === 'cycling') profile = 'mapbox/cycling';
+      const coordinatesParam = `${originLng},${originLat};${destLng},${destLat}`;
+      routingUrl = `https://api.mapbox.com/directions/v5/${profile}/${coordinatesParam}?alternatives=true&geometries=geojson&overview=full&steps=false&access_token=${encodeURIComponent(mapboxToken.trim())}`;
+    } else {
+      // Official OpenStreetMap OSRM routing along actual paved road networks (zero token needed)
+      let osrmProfile = 'driving';
+      if (mode === 'walking') osrmProfile = 'walking';
+      else if (mode === 'cycling') osrmProfile = 'bicycle';
+      routingUrl = `https://router.project-osrm.org/route/v1/${osrmProfile}/${originLng},${originLat};${destLng},${destLat}?overview=full&geometries=geojson&alternatives=true`;
     }
-
-    // Mapbox routing profile mapping
-    let profile = 'mapbox/driving-traffic';
-    if (mode === 'walking') profile = 'mapbox/walking';
-    else if (mode === 'cycling') profile = 'mapbox/cycling';
-
-    const coordinatesParam = `${originLng},${originLat};${destLng},${destLat}`;
-    const mapboxUrl = `https://api.mapbox.com/directions/v5/${profile}/${coordinatesParam}?alternatives=true&geometries=geojson&overview=full&steps=false&access_token=${encodeURIComponent(mapboxToken.trim())}`;
 
     // Execute server fetch with strict 8-second timeout
     const controller = new AbortController();
@@ -237,8 +234,8 @@ export async function GET(request: Request) {
 
     let res: Response;
     try {
-      res = await fetch(mapboxUrl, {
-        headers: { Accept: 'application/json' },
+      res = await fetch(routingUrl, {
+        headers: { Accept: 'application/json', 'User-Agent': 'BreatheWise/1.0' },
         signal: controller.signal,
       });
     } catch (err: any) {
@@ -325,7 +322,7 @@ export async function GET(request: Request) {
         distanceKm: Math.round((distanceMeters / 1000) * 10) / 10,
         durationSeconds,
         durationMinutes: Math.max(1, Math.round(durationSeconds / 60)),
-        profile,
+        profile: r.profile || `routing/${mode}`,
         summary,
       };
     });

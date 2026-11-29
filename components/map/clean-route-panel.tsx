@@ -310,7 +310,7 @@ export function CleanRoutePanel({
 
   return (
     <div
-      className="p-4 rounded-2xl flex flex-col gap-3 shadow-2xl backdrop-blur-xl border text-slate-100 max-h-[88vh] overflow-y-auto"
+      className="p-3.5 sm:p-4 rounded-2xl flex flex-col gap-3 shadow-2xl backdrop-blur-xl border text-slate-100 max-h-full overflow-y-auto pointer-events-auto"
       style={{
         background: 'rgba(3, 4, 7, 0.95)',
         borderColor: 'rgba(2, 132, 199, 0.35)',

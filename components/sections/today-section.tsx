@@ -35,8 +35,25 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
         const parsed = parseInt(saved, 10)
         if (!isNaN(parsed)) return parsed
       }
+      const savedCity = localStorage.getItem('bw_user_primary_city')
+      if (savedCity) {
+        const cLower = savedCity.toLowerCase()
+        if (cLower.includes('greater noida')) return 8182
+        if (cLower.includes('gurugram') || cLower.includes('gurgaon')) return 6978
+        if (cLower.includes('faridabad')) return 234
+        if (cLower.includes('ghaziabad')) return 236
+      }
+      const cachedCoords = localStorage.getItem('bw_user_coords')
+      if (cachedCoords) {
+        try {
+          const { lat, lng } = JSON.parse(cachedCoords)
+          if (lat >= 28.38 && lat <= 28.58 && lng >= 77.40 && lng <= 77.62) {
+            return 8182
+          }
+        } catch {}
+      }
     }
-    return 235 // Baseline initial station
+    return 8182 // Instant Knowledge Park III default
   })
   // Live AQI reading state (initialized to robust statutory baseline)
   const [reading, setReading] = useState<AqiReading>({
@@ -96,8 +113,14 @@ export function TodaySection({ isStandalone = false }: { isStandalone?: boolean 
             closest = st
           }
         }
+        try {
+          localStorage.setItem('bw_user_coords', JSON.stringify({ lat: userLat, lng: userLng }))
+        } catch {}
         if (closest) {
           setSelectedStationId(closest.id)
+          try {
+            localStorage.setItem('bw_selected_station_id', String(closest.id))
+          } catch {}
         }
       },
       () => {

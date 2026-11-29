@@ -132,33 +132,24 @@ const isRealMapTilerKey = (k?: string): boolean =>
 
 const MAP_STYLES: Record<
   'hybrid' | 'dark' | 'streets',
-  { label: string; icon: string; getUrl: (key: string) => any; fallback: any }
+  { label: string; icon: string; getUrl: (key?: string) => any; fallback: any }
 > = {
   hybrid: {
     label: 'Satellite',
     icon: '🛰️',
-    getUrl: (k) =>
-      isRealMapTilerKey(k)
-        ? `https://api.maptiler.com/maps/hybrid-v4/style.json?key=${k}`
-        : SATELLITE_HYBRID_DIRECT_STYLE,
+    getUrl: () => SATELLITE_HYBRID_DIRECT_STYLE,
     fallback: SATELLITE_HYBRID_DIRECT_STYLE,
   },
   dark: {
     label: 'Dark',
     icon: '🌙',
-    getUrl: (k) =>
-      isRealMapTilerKey(k)
-        ? `https://api.maptiler.com/maps/dataviz-dark/style.json?key=${k}`
-        : 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+    getUrl: () => 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
     fallback: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
   },
   streets: {
     label: 'Streets',
     icon: '🗺️',
-    getUrl: (k) =>
-      isRealMapTilerKey(k)
-        ? `https://api.maptiler.com/maps/streets-v2/style.json?key=${k}`
-        : 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
+    getUrl: () => 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
     fallback: 'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json',
   },
 }
@@ -183,7 +174,7 @@ export function AqiMap({
 
   const [activePreset, setActivePreset] = useState<MapPresetKey>('all-ncr')
   const [activeStyle, setActiveStyle] = useState<'hybrid' | 'dark' | 'streets'>('hybrid')
-  const [satelliteSource, setSatelliteSource] = useState<'maptiler' | 'direct'>('maptiler')
+  const [satelliteSource, setSatelliteSource] = useState<'maptiler' | 'direct'>('direct')
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<GeocodingResult[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -1110,9 +1101,7 @@ export function AqiMap({
                 }
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>
-                  {satelliteSource === 'maptiler' ? 'Satellite Hybrid v4' : 'Aerial Hybrid Direct'}
-                </span>
+                <span>Aerial Satellite HD</span>
               </div>
             )}
 
@@ -1316,7 +1305,7 @@ export function AqiMap({
 
       {/* Clean Route HUD Panel Overlay */}
       {showCleanRoute && (
-        <div className="absolute top-16 left-3 z-20 w-80 sm:w-96 max-w-[92vw]">
+        <div className="absolute top-14 left-3 bottom-3 z-20 w-80 sm:w-96 max-w-[92vw] flex flex-col pointer-events-none">
           <CleanRoutePanel
             plan={currentRoutePlan}
             stations={displayedStations}
@@ -1328,10 +1317,45 @@ export function AqiMap({
               setRouteMode('preset')
               setCustomRoutePlan(null)
               setActiveRouteKey(key)
+              const p = PRESET_CLEAN_ROUTES[key]
+              if (p?.origin?.coordinates && displayedStations.length > 0) {
+                const [oLng, oLat] = p.origin.coordinates
+                let nearest = displayedStations[0]
+                let minDist = Infinity
+                for (const st of displayedStations) {
+                  if (st.coordinates?.latitude && st.coordinates?.longitude) {
+                    const dist = Math.hypot(oLat - st.coordinates.latitude, oLng - st.coordinates.longitude)
+                    if (dist < minDist) {
+                      minDist = dist
+                      nearest = st
+                    }
+                  }
+                }
+                if (nearest) {
+                  onSelectStation(nearest)
+                }
+              }
             }}
             onPlanCalculated={(plan) => {
               setRouteMode('custom')
               setCustomRoutePlan(plan)
+              if (plan?.origin?.coordinates && displayedStations.length > 0) {
+                const [oLng, oLat] = plan.origin.coordinates
+                let nearest = displayedStations[0]
+                let minDist = Infinity
+                for (const st of displayedStations) {
+                  if (st.coordinates?.latitude && st.coordinates?.longitude) {
+                    const dist = Math.hypot(oLat - st.coordinates.latitude, oLng - st.coordinates.longitude)
+                    if (dist < minDist) {
+                      minDist = dist
+                      nearest = st
+                    }
+                  }
+                }
+                if (nearest) {
+                  onSelectStation(nearest)
+                }
+              }
             }}
             onClose={() => handleToggleCleanRoute()}
           />

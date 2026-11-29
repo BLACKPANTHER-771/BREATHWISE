@@ -63,13 +63,35 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
   } | null>(null)
   const [selectedStationId, setSelectedStationId] = useState<number | null>(() => {
     if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search).get('stationId')
+      if (p) {
+        const idNum = parseInt(p, 10)
+        if (!isNaN(idNum)) return idNum
+      }
       const saved = localStorage.getItem('bw_selected_station_id')
       if (saved) {
         const parsed = parseInt(saved, 10)
         if (!isNaN(parsed)) return parsed
       }
+      const savedCity = localStorage.getItem('bw_user_primary_city')
+      if (savedCity) {
+        const cLower = savedCity.toLowerCase()
+        if (cLower.includes('greater noida')) return 8182
+        if (cLower.includes('gurugram') || cLower.includes('gurgaon')) return 6978
+        if (cLower.includes('faridabad')) return 234
+        if (cLower.includes('ghaziabad')) return 236
+      }
+      const cachedCoords = localStorage.getItem('bw_user_coords')
+      if (cachedCoords) {
+        try {
+          const { lat, lng } = JSON.parse(cachedCoords)
+          if (lat >= 28.38 && lat <= 28.58 && lng >= 77.40 && lng <= 77.62) {
+            return 8182
+          }
+        } catch {}
+      }
     }
-    return null
+    return 8182 // Instant Knowledge Park III default
   })
   const [hoveredStation, setHoveredStation] = useState<StationData | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -133,11 +155,6 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
 
           if (matchedStationId) {
             setSelectedStationId(matchedStationId)
-          } else if (activeList.length > 0) {
-            setSelectedStationId((currentId) => {
-              const currentActive = activeList.some((s: any) => s.openAqId === currentId)
-              return currentActive ? currentId : activeList[0].openAqId
-            })
           }
         }
       })
@@ -147,7 +164,7 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
 
   // Geolocation-based nearest station detection on map
   useEffect(() => {
-    if (stations.length === 0 || typeof window === 'undefined' || !navigator.geolocation) return
+    if (typeof window === 'undefined' || !navigator.geolocation) return
     const savedCity = localStorage.getItem('bw_user_primary_city')
     if (savedCity) return // Respect explicit profile city
 
@@ -155,6 +172,11 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
       (pos) => {
         const uLat = pos.coords.latitude
         const uLng = pos.coords.longitude
+        try {
+          localStorage.setItem('bw_user_coords', JSON.stringify({ lat: uLat, lng: uLng }))
+        } catch {}
+
+        if (stations.length === 0) return
         let closest = stations[0]
         let minDist = Infinity
         for (const s of stations) {
@@ -168,6 +190,9 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
         }
         if (closest && closest.openAqId !== selectedStationId) {
           setSelectedStationId(closest.openAqId)
+          try {
+            localStorage.setItem('bw_selected_station_id', String(closest.openAqId))
+          } catch {}
         }
       },
       () => {},
@@ -378,37 +403,23 @@ export function AirSection({ isStandalone = false }: { isStandalone?: boolean })
         {/* Station Directory Browser */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <Card className="flex flex-col gap-3">
-            <CardHeader className="mb-0">
-              <div className="flex items-center justify-between">
+            <CardHeader className="flex flex-col gap-2 items-stretch mb-1">
+              <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
                   <Radio className="h-4 w-4" style={{ color: 'var(--bw-primary)' }} />
-                  <CardTitle>Delhi NCR Station Directory</CardTitle>
+                  <CardTitle className="mb-0 text-xs uppercase tracking-wider font-bold">Delhi NCR Stations</CardTitle>
                 </div>
-                <span
-                  className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full"
-                  style={{
-                    background: 'rgba(0, 240, 255, 0.1)',
-                    color: '#00F0FF',
-                    border: '1px solid rgba(0, 240, 255, 0.25)',
-                  }}
-                >
-                  Delhi NCR Network
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs mt-1">
-                <span className="font-semibold text-slate-400">
-                  Showing {filteredStations.length} of {stationMeta?.total || stations.length} regional stations
-                  {stationMeta && stationMeta.total > stations.length ? ' (Top 100)' : ''}
-                </span>
                 {stationMeta && (
-                  <span className="text-[11px]">
-                    <strong className="text-emerald-400 font-semibold">{stationMeta.activeCount} active</strong> ·{' '}
-                    <strong className="text-amber-400 font-semibold">{stationMeta.staleCount} stale</strong>
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/60 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <strong className="text-emerald-400 font-semibold">{stationMeta.activeCount} active</strong>
+                    <span className="text-slate-500">/</span>
+                    <span className="text-slate-400">{stationMeta.total} total</span>
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Regional coverage: Ambient monitoring stations across the 6 Delhi NCR regions: New Delhi, Faridabad, Ghaziabad, Noida, Gurugram, and Greater Noida.
+              <p className="text-[11px] text-slate-400 leading-snug">
+                Showing {filteredStations.length} CAAQMS statutory monitoring stations across Delhi NCR.
               </p>
             </CardHeader>
 
